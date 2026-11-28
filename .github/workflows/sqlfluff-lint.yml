@@ -1,0 +1,35 @@
+name: Sqlfluff Lint
+
+on:
+  workflow_call:
+    inputs:
+      dialect:
+        type: string
+        default: postgres
+      python-version:
+        type: string
+        default: '3.12'
+      sqlfluff-version:
+        type: string
+        default: '3.2.5'
+      paths:
+        type: string
+        default: '.'
+
+permissions:
+  contents: read
+
+jobs:
+  sqlfluff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+
+      - run: pip install sqlfluff==${{ inputs.sqlfluff-version }}
+
+      - run: sqlfluff lint --dialect ${{ inputs.dialect }} ${{ inputs.paths }}
